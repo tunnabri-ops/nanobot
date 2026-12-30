@@ -82,10 +82,13 @@ def normalize_runtime_context_blocks(result: RuntimeContextResult) -> list[Runti
         if not isinstance(block, RuntimeContextBlock):
             raise TypeError("runtime context providers must return RuntimeContextBlock values")
         source = block.source.strip()
-        content = block.content.strip()
+        # Content is appended verbatim, so only surrounding blank lines are
+        # dropped; stripping whitespace would eat the first line's indent
+        # and misalign indentation-sensitive snippets (#7757).
+        content = block.content.strip("\r\n")
         if not source:
             raise ValueError("runtime context block source must not be empty")
-        if content:
+        if content.strip():
             blocks.append(RuntimeContextBlock(source=source, content=content))
     return blocks
 
